@@ -1,0 +1,10 @@
+node_modules
+dist
+.vite
+coverage
+*.local
+*.tsbuildinfo
+.DS_Store
+preview-*.png
+*.pid
+docs/screenshots/dashboard-mobile.png
