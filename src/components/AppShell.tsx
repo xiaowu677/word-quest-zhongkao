@@ -8,7 +8,10 @@ import {
   Settings
 } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
+import { words } from "../data/words";
 import { useApp } from "../lib/app-state";
+import { useWordAudioPack } from "../lib/audio-pack";
+import { AudioPackStatus } from "./AudioPackStatus";
 
 const navigation = [
   { to: "/", label: "今日任务", icon: CalendarCheck, end: true },
@@ -18,9 +21,14 @@ const navigation = [
   { to: "/stats", label: "统计", icon: BarChart3 },
   { to: "/settings", label: "设置", icon: Settings }
 ];
+const allWordIds = words.map((word) => word.id);
 
 export function AppShell() {
-  const { state } = useApp();
+  const { state, ready } = useApp();
+  const audioPack = useWordAudioPack(
+    allWordIds,
+    ready && state.settings.speechEnabled
+  );
 
   return (
     <div className="app-frame">
@@ -75,6 +83,7 @@ export function AppShell() {
           </NavLink>
         ))}
       </nav>
+      <AudioPackStatus progress={audioPack} />
     </div>
   );
 }

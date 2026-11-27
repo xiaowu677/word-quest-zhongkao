@@ -31,7 +31,21 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,json,wav,mp3}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,json,mp3}"],
+        globIgnores: ["audio/words/**"],
+        runtimeCaching: [
+          {
+            urlPattern: /\/audio\/words\/[^/]+\.mp3$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "word-audio-v2",
+              expiration: {
+                maxEntries: 1000,
+                maxAgeSeconds: 60 * 60 * 24 * 365
+              }
+            }
+          }
+        ],
         navigateFallback: "index.html"
       }
     })

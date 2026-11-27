@@ -15,8 +15,9 @@
 - 10章 × 5关 × 20词，确定性覆盖全部1000词
 - 到期复习、错词重试、间隔阶梯和跨题型稳固判定
 - 今日混合任务、章节地图、自由练习、错词本和统计页
-- 1000个 Microsoft Aria 神经自然语音音频，离线优先播放
-- 点击、答对、答错三种本地音效，可单独开关
+- 1000个 Microsoft Aria 神经自然语音音频，正常语速并自动裁掉首尾静音
+- 点击、答对、答错三种预加载音效，可单独开关
+- 1000词语音离线包后台下载，并显示实时进度
 - IndexedDB 本地进度、JSON 导出与导入
 - PWA 离线缓存、GitHub Pages 部署配置
 
@@ -32,6 +33,7 @@ npm run dev
 ```bash
 npm test          # 单元与组件测试
 npm run data:build
+npm run audio:sfx   # 可从 public/sounds 下的 WAV 重新生成压缩音效
 npm run build
 npm run preview
 ```
@@ -52,7 +54,7 @@ python -m pip install -r .\requirements-audio.txt
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\generate-audio.ps1
 ```
 
-默认使用 Microsoft Edge 神经语音 `en-US-AriaNeural`，语速为 `-5%`，输出适合移动端离线播放的 MP3。可通过 `-Voice "en-US-JennyNeural"` 指定其他神经语音，通过 `-Rate "-10%"` 调整语速。生成器和构建校验都会检查文件是否完整。
+默认使用 Microsoft Edge 神经语音 `en-US-AriaNeural`，语速为 `+0%`。生成器会读取微软返回的逐词时间戳，只保留实际发音和少量前后留白，输出适合移动端离线播放的 MP3；当前1000词约5.4 MB，平均时长约0.9秒。可通过 `-Voice "en-US-JennyNeural"` 指定其他神经语音，通过 `-Rate "+5%"` 调整语速。生成器和构建校验都会检查文件是否完整。
 
 ## 词表格式
 

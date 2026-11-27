@@ -1,6 +1,6 @@
 param(
   [string]$Voice = "en-US-AriaNeural",
-  [string]$Rate = "-5%",
+  [string]$Rate = "+0%",
   [switch]$Force
 )
 

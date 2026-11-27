@@ -8,6 +8,7 @@
   "scripts": {
     "data:build": "tsx scripts/build-data.ts",
     "audio:generate": "python scripts/generate_audio.py",
+    "audio:sfx": "python scripts/build_sound_effects.py",
     "audio:validate": "tsx scripts/validate-audio.ts",
     "predev": "npm run data:build",
     "dev": "vite",

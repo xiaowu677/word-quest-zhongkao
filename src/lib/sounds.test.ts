@@ -13,9 +13,9 @@ describe("sound effects", () => {
   });
 
   it("maps sound names to bundled public assets", () => {
-    expect(soundUrl("click")).toBe("/sounds/click.wav");
-    expect(soundUrl("correct")).toBe("/sounds/correct.wav");
-    expect(soundUrl("wrong")).toBe("/sounds/wrong.wav");
+    expect(soundUrl("click")).toBe("/sounds/click.mp3");
+    expect(soundUrl("correct")).toBe("/sounds/correct.mp3");
+    expect(soundUrl("wrong")).toBe("/sounds/wrong.mp3");
     expect(wordAudioUrl("people")).toBe("/audio/words/people.mp3");
   });
 

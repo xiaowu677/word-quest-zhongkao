@@ -6,6 +6,7 @@ import { MatchRound, QuestionRound } from "../components/Games";
 import { FullscreenButton } from "../components/FullscreenButton";
 import { ProgressBar } from "../components/Ui";
 import { useApp } from "../lib/app-state";
+import { preloadWordAudio } from "../lib/sounds";
 import type { SessionPlan } from "../types";
 
 export function SessionPage() {
@@ -24,6 +25,12 @@ export function SessionPage() {
   useEffect(() => {
     if (ready && !plan && !finished) startDailySession();
   }, [ready, plan, finished, startDailySession]);
+
+  useEffect(() => {
+    if (ready && plan && state.settings.speechEnabled) {
+      preloadWordAudio(plan.uniqueWordIds);
+    }
+  }, [plan?.id, ready, state.settings.speechEnabled]);
 
   if (finished) {
     const accuracy =

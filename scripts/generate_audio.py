@@ -1,9 +1,11 @@
 import argparse
 import asyncio
 import json
+import subprocess
 from pathlib import Path
 
 import edge_tts
+import imageio_ffmpeg
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,6 +22,41 @@ def is_valid_mp3(path: Path) -> bool:
     return is_id3 or is_frame
 
 
+def trim_to_spoken_word(
+    source_path: Path,
+    output_path: Path,
+    start_seconds: float,
+    end_seconds: float,
+) -> None:
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    subprocess.run(
+        [
+            ffmpeg,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(source_path),
+            "-af",
+            (
+                f"atrim=start={start_seconds:.3f}:end={end_seconds:.3f},"
+                "asetpts=PTS-STARTPTS"
+            ),
+            "-ac",
+            "1",
+            "-ar",
+            "24000",
+            "-b:a",
+            "48k",
+            "-f",
+            "mp3",
+            str(output_path),
+        ],
+        check=True,
+    )
+
+
 async def generate_one(
     word_id: str,
     word: str,
@@ -31,18 +68,47 @@ async def generate_one(
     if not force and is_valid_mp3(output_path):
         return word_id, "skipped"
 
+    source_path = output_path.with_suffix(".mp3.source")
     temp_path = output_path.with_suffix(".mp3.part")
     last_error: Exception | None = None
     for attempt in range(1, 4):
         try:
-            communicator = edge_tts.Communicate(word, voice=voice, rate=rate)
-            await communicator.save(str(temp_path))
+            communicator = edge_tts.Communicate(
+                word,
+                voice=voice,
+                rate=rate,
+                boundary="WordBoundary",
+            )
+            audio_parts: list[bytes] = []
+            boundaries: list[tuple[float, float]] = []
+            async for chunk in communicator.stream():
+                if chunk["type"] == "audio":
+                    audio_parts.append(chunk["data"])
+                elif chunk["type"] == "WordBoundary":
+                    boundaries.append(
+                        (
+                            chunk["offset"] / 10_000_000,
+                            chunk["duration"] / 10_000_000,
+                        )
+                    )
+
+            source_path.write_bytes(b"".join(audio_parts))
+            if boundaries:
+                start = max(0.0, boundaries[0][0] - 0.06)
+                last_offset, last_duration = boundaries[-1]
+                end = last_offset + last_duration + 0.12
+                trim_to_spoken_word(source_path, temp_path, start, end)
+            else:
+                source_path.replace(temp_path)
+
             if not is_valid_mp3(temp_path):
                 raise RuntimeError("generated file is not a valid MP3")
             temp_path.replace(output_path)
+            source_path.unlink(missing_ok=True)
             return word_id, "generated"
         except Exception as error:
             last_error = error
+            source_path.unlink(missing_ok=True)
             temp_path.unlink(missing_ok=True)
             if attempt < 3:
                 await asyncio.sleep(attempt * 1.5)
@@ -80,7 +146,7 @@ async def generate_all(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Microsoft neural word audio.")
     parser.add_argument("--voice", default="en-US-AriaNeural")
-    parser.add_argument("--rate", default="-5%")
+    parser.add_argument("--rate", default="+0%")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--force", action="store_true")

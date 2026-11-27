@@ -37,7 +37,7 @@ updateServiceWorker = registerSW({
     });
   },
   onOfflineReady() {
-    showPwaToast("词库已缓存，可离线使用");
+    showPwaToast("应用已可离线，语音包正单独下载");
   }
 });
 
